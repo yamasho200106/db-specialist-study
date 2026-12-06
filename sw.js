@@ -1,37 +1,42 @@
-const CACHE_PREFIX = 'db-study:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v16';
-const ASSETS = [
-  './', './index.html', './style.css', './data.js', './questions.js', './sql-pdf-supplement.js', './curriculum.js',
-  './lesson-topics.js', './app.js', './practice.js', './manifest.json', './icon.png', './sql-worker-v13.js'
-];
+// Retain this filename at the old publish root so earlier DB workers can update.
+const root = new URL(self.registration.scope);
+const cachePrefix = 'cert-study:hub:' + root.href + ':';
+const cacheName = cachePrefix + 'v1';
+const home = new URL('./index.html', root).href;
+const assets = ['./index.html', './hub.css', './hub.js', './db/icon.png'];
+const assetUrls = new Set(assets.map(path => new URL(path, root).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache =>
-    cache.addAll(ASSETS.map(path => new Request(new URL(path, self.registration.scope), {cache: 'reload'})))
-  ));
-});
-
-self.addEventListener('message', event => {
-  if (event.data === 'activate-update') event.waitUntil(self.skipWaiting());
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll([...assetUrls].map(url => new Request(url, {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
-      .map(key => caches.delete(key)));
+    for (const key of await caches.keys()) {
+      if (key.startsWith(cachePrefix) && key !== cacheName) await caches.delete(key);
+    }
+    // The legacy root registration cached the old DB entry point.
+    const legacyPrefix = 'db-study:' + root.href + ':';
+    for (const key of await caches.keys()) {
+      if (key.startsWith(legacyPrefix)) await caches.delete(key);
+    }
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
-  const root = new URL(self.registration.scope);
-  const home = event.request.mode === 'navigate' &&
-    (url.pathname === root.pathname || url.pathname === root.pathname + 'index.html');
+  const entry = event.request.mode === 'navigate' && url.origin === root.origin &&
+    (url.pathname === root.pathname || url.pathname === new URL(home).pathname);
+  // In a child app, its own worker controls offline navigation and SQL assets.
+  if (!entry && (event.request.mode === 'navigate' || !assetUrls.has(url.href))) return;
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    return await cache.match(home ? root.href : event.request) || fetch(event.request);
+    const cache = await caches.open(cacheName);
+    return await cache.match(entry ? home : event.request) || fetch(event.request);
   })());
 });

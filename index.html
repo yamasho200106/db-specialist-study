@@ -2,24 +2,34 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#152c42">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css">
-<title>DBスペシャリスト 学習ノート</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#122a3c">
+<title>資格学習ノート</title>
+<link rel="stylesheet" href="./hub.css">
+<script src="./hub.js" defer></script>
 </head>
 <body>
-<header>DBスペシャリスト <small>学習ノート</small></header>
-<nav aria-label="学習メニュー">
-<button data-view="home">ホーム</button><button data-view="learn">教材</button><button data-view="quiz">確認</button><button data-view="cases">実践</button><button data-view="sql">SQL</button><button data-view="settings">設定</button>
-</nav>
-<main id="main"></main>
-<script src="data.js" defer></script>
-<script src="questions.js" defer></script>
-<script src="practice.js" defer></script>
-<script src="sql-pdf-supplement.js" defer></script>
-<script src="curriculum.js" defer></script>
-<script src="lesson-topics.js" defer></script>
-<script src="app.js" defer></script>
-</body></html>
+<header class="masthead">
+  <div class="page"><a href="./" aria-current="page">資格学習ノート</a></div>
+</header>
+<main class="page">
+  <h1>資格を選ぶ</h1>
+  <div class="cert-grid">
+    <a class="cert-card" href="./db/">
+      <img src="./db/icon.png" width="56" height="56" alt="">
+      <div><h2>データベーススペシャリスト</h2><p>教材・確認問題・記述演習・SQL実習</p></div>
+      <span aria-hidden="true" class="arrow">›</span>
+    </a>
+  </div>
+  <section class="planned" aria-labelledby="planned-title">
+    <h2 id="planned-title">追加予定の資格</h2>
+    <ul><li>LinuC</li><li>CCNA</li><li>AWS資格</li><li>情報処理安全確保支援士</li></ul>
+  </section>
+  <details>
+    <summary>以前のDB学習アプリから移行する</summary>
+    <p>同じホストで更新した場合は、新しいDB学習アプリを開いて履歴を確認してください。履歴が表示されない場合やホストが変わった場合は、旧アプリで出力したJSONを新アプリの「設定」から読み込んでください。</p>
+    <p>iPhoneのホーム画面から使う場合は、新しいDB学習アプリのページをSafariで開き、そのページをホーム画面に追加してください。</p>
+  </details>
+</main>
+</body>
+</html>
