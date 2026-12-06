@@ -61,7 +61,6 @@ let quizMode = 'all';
 let quizGroup = '';
 let currentQuestion = null;
 let lessonQuery = '';
-let lessonGroup = '';
 let examMinimum = '';
 let workMinimum = '';
 let studyStatus = '';
@@ -112,38 +111,84 @@ function renderHome() {
   byId('resume').onclick = () => lessonById.has(state.last) ? openLesson(state.last) : go('learn');
   byId('review').onclick = () => {quizScope=''; quizGroup=''; quizMode='due'; go('quiz'); nextQuiz();};
 }
+const {tree:lessonTree,paths:lessonPaths} = buildLessonTopics(allLessons);
+const searchKey = value => value.normalize('NFKC').toLowerCase();
+const lessonSearch = new Map(allLessons.map(l=>[l.id, searchKey(
+  [l.id,l.title,l.goal,l.body,l.example,l.tip,...lessonPaths.get(l.id)].join(' ')
+)]));
+const pathLabel = id => lessonPaths.get(id).join(' › ');
+let lessonPath = [];
+let lessonFlat = false;
+
 function renderLessons() {
-  main.innerHTML = `<h1>教材一覧</h1><div class="controls">
-    <input type="search" id="search" placeholder="用語・本文を検索" aria-label="教材検索" value="${esc(lessonQuery)}">
-    <select id="group" aria-label="教材分野">${option('','全分野')}${groups.map(g=>option(g)).join('')}</select>
-    <select id="exam" aria-label="試験重要度">${option('','試験重要度：指定なし')}${[5,4,3,2,1].map(n=>option(n,n+'以上')).join('')}</select>
-    <select id="work" aria-label="実務重要度">${option('','実務重要度：指定なし')}${[5,4,3,2,1].map(n=>option(n,n+'以上')).join('')}</select>
-    <select id="studyStatus" aria-label="学習状態">${option('','すべての学習状態')}${option('unread','未学習')}${option('read','学習済み')}${option('marked','しおり付き')}</select>
-    </div><p id="count" aria-live="polite"></p><div id="items"></div><button id="more" class="wide">続きを表示</button>`;
-  byId('group').value=lessonGroup;
+  main.innerHTML = `<h1>教材一覧</h1>
+    <div class="controls lesson-controls">
+      <input type="search" id="search" placeholder="用語・本文を検索" aria-label="教材検索" value="${esc(lessonQuery)}">
+      <select id="exam" aria-label="試験重要度">${option('','試験重要度：指定なし')}${[5,4,3,2,1].map(n=>option(n,n+'以上')).join('')}</select>
+      <select id="work" aria-label="実務重要度">${option('','実務重要度：指定なし')}${[5,4,3,2,1].map(n=>option(n,n+'以上')).join('')}</select>
+      <select id="studyStatus" aria-label="学習状態">${option('','すべての学習状態')}${option('unread','未学習')}${option('read','学習済み')}${option('marked','しおり付き')}</select>
+    </div>
+    <div id="breadcrumbs" class="lesson-path" role="navigation" aria-label="教材の階層"></div>
+    <p id="count" aria-live="polite"></p>
+    <div id="topics" class="topic-grid"></div>
+    <button id="flatLessons" class="wide" hidden></button>
+    <div id="items"></div><button id="more" class="wide" hidden>続きを表示</button>`;
   byId('exam').value=examMinimum;
   byId('work').value=workMinimum;
   byId('studyStatus').value=studyStatus;
   let limit = 36;
   const draw = () => {
-    const term = lessonQuery.trim().normalize('NFKC').toLowerCase();
-    const results = allLessons.filter(l => (!lessonGroup || l.group===lessonGroup) &&
-      l.priority>=Number(examMinimum) && l.practical>=Number(workMinimum) &&
+    const term = searchKey(lessonQuery.trim());
+    const node = lessonPath.reduce((current,label)=>current.children.get(label),lessonTree);
+    const results = node.lessons.filter(l=>l.priority>=Number(examMinimum) && l.practical>=Number(workMinimum) &&
       (!studyStatus || (studyStatus==='marked' ? state.marks[l.id] : Boolean(state.read[l.id])===(studyStatus==='read'))) &&
-      [l.id,l.title,l.body,l.example,l.tip].join(' ').normalize('NFKC').toLowerCase().includes(term));
+      lessonSearch.get(l.id).includes(term));
+    const displayList = term || lessonFlat || !node.children.size;
+    const ids = new Set(results.map(l=>l.id));
+    const path = [lessonTree.label,...lessonPath];
+    byId('breadcrumbs').innerHTML=path.map((label,index)=>index===path.length-1 ?
+      `<span aria-current="location">${esc(label)}</span>` :
+      `<button type="button" data-level="${index}">${esc(label)}</button><span aria-hidden="true">›</span>`).join('');
     byId('count').textContent = results.length ? results.length+' 項目' : '該当する教材はありません。';
-    byId('items').innerHTML = results.slice(0,limit).map(l=>`<article><small>${esc(l.group)}
-      · 試験 ${l.priority}/5 · 実務 ${l.practical}/5
+    byId('topics').innerHTML = displayList ? '' : [...node.children].map(([label,child])=>{
+      const matching=child.lessons.filter(l=>ids.has(l.id));
+      if(!matching.length)return '';
+      const learned=matching.filter(l=>state.read[l.id]).length;
+      return `<button type="button" class="topic-card" data-topic="${esc(label)}">
+        <span>${esc(label)}</span><small>${matching.length} 項目 · 学習済 ${learned}</small></button>`;
+    }).join('');
+    const flat=byId('flatLessons');
+    flat.hidden=!node.children.size || Boolean(term) || !results.length;
+    flat.textContent=lessonFlat?'分類から選ぶ':'この範囲の教材を一覧で見る';
+    byId('items').innerHTML = displayList ? results.slice(0,limit).map(l=>`<article>
+      <small>${esc(pathLabel(l.id))} · 試験 ${l.priority}/5 · 実務 ${l.practical}/5
       ${state.read[l.id]?' · 学習済':''}${state.marks[l.id]?' · ★':''}</small>
-      <h2>${esc(l.title)}</h2><button data-lesson="${l.id}" class="wide">読む</button></article>`).join('');
-    byId('more').hidden = results.length<=limit;
+      <h2>${esc(l.title)}</h2><button data-lesson="${l.id}" class="wide">読む</button></article>`).join('') : '';
+    byId('more').hidden = !displayList || results.length<=limit;
   };
+  const redraw=()=>{limit=36;draw();};
   byId('items').onclick=e=>{if(e.target.dataset.lesson) openLesson(e.target.dataset.lesson);};
-  byId('search').oninput=e=>{lessonQuery=e.target.value;limit=36;draw();};
-  byId('group').onchange=e=>{lessonGroup=e.target.value;limit=36;draw();};
-  byId('exam').onchange=e=>{examMinimum=e.target.value;limit=36;draw();};
-  byId('work').onchange=e=>{workMinimum=e.target.value;limit=36;draw();};
-  byId('studyStatus').onchange=e=>{studyStatus=e.target.value;limit=36;draw();};
+  byId('topics').onclick=e=>{
+    const button=e.target.closest('[data-topic]');
+    if(!button)return;
+    lessonPath.push(button.dataset.topic);
+    redraw();
+    byId('breadcrumbs').querySelector('[aria-current]').setAttribute('tabindex','-1');
+    byId('breadcrumbs').querySelector('[aria-current]').focus();
+  };
+  byId('breadcrumbs').onclick=e=>{
+    if(e.target.dataset.level===undefined)return;
+    lessonPath=lessonPath.slice(0,Number(e.target.dataset.level));
+    lessonFlat=false;
+    redraw();
+    byId('breadcrumbs').querySelector('[aria-current]').setAttribute('tabindex','-1');
+    byId('breadcrumbs').querySelector('[aria-current]').focus();
+  };
+  byId('flatLessons').onclick=()=>{lessonFlat=!lessonFlat;redraw();};
+  byId('search').oninput=e=>{lessonQuery=e.target.value;redraw();};
+  byId('exam').onchange=e=>{examMinimum=e.target.value;redraw();};
+  byId('work').onchange=e=>{workMinimum=e.target.value;redraw();};
+  byId('studyStatus').onchange=e=>{studyStatus=e.target.value;redraw();};
   byId('more').onclick=()=>{limit+=36;draw();};
   draw();
 }
@@ -153,9 +198,11 @@ function openLesson(id, scroll = true) {
   state.last=id;
   save();
   const linked=allQuestions.filter(q=>q.lessonId===id);
-  const next=allLessons.slice(allLessons.indexOf(l)+1).find(item=>item.group===l.group && !state.read[item.id]);
-  main.innerHTML=`<button id="back">教材一覧へ</button><article>
-    <small>${esc(l.group)} · ${esc(l.id)}</small><h1>${esc(l.title)}</h1>
+  const category=lessonPaths.get(id);
+  const chapter=lessonTree.children.get(category[0]).children.get(category[1]);
+  const next=chapter.lessons.slice(chapter.lessons.indexOf(l)+1).find(item=>!state.read[item.id]);
+  main.innerHTML=`<div class="controls"><button id="back">教材一覧へ</button><button id="lessonCategory">この小分類を開く</button></div><article>
+    <small>${esc(pathLabel(id))} · ${esc(l.id)}</small><h1>${esc(l.title)}</h1>
     <p>試験重要度 ${l.priority}/5 · 実務重要度 ${l.practical}/5</p>
     ${l.goal ? `<h2>学習目標</h2><p>${esc(l.goal)}</p>` : ''}
     <h2>仕組み</h2><p>${esc(l.body)}</p><h2>具体例</h2><pre>${esc(l.example)}</pre>
@@ -166,6 +213,7 @@ function openLesson(id, scroll = true) {
     <button id="done" class="primary wide">${state.read[id]?'学習済 ✓':'学習済にする'}</button>
     ${linked.length ? `<button id="practice" class="wide">関連する確認問題（${linked.length}問）</button>`:''}${next ? `<button id="nextLesson" class="wide">次の未学習教材へ · ${esc(next.title)}</button>` : ''}</article>`;
   byId('back').onclick=()=>go('learn');
+  byId('lessonCategory').onclick=()=>{lessonPath=[...category];lessonFlat=false;lessonQuery='';go('learn');};
   if (next) byId('nextLesson').onclick=()=>openLesson(next.id);
   byId('mark').onclick=()=>{state.marks[id]=!state.marks[id];openLesson(id,false);};
   byId('done').onclick=()=>{state.read[id]=true;openLesson(id,false);};
@@ -405,7 +453,7 @@ function runSQL(message) {
 function renderSettings() {
   main.innerHTML=`<h1>設定</h1><section><h2>オフラインと更新</h2><p id="offline"></p>
     <button id="applyUpdate" hidden>ダウンロード済みの更新を適用</button>
-    <p class="muted">v0.14 教材増補版 · 重要度は教材上の学習優先度です。</p></section>
+    <p class="muted">v0.15 教材分類版 · 重要度は教材上の学習優先度です。</p></section>
     <section><h2>学習履歴</h2><p>履歴は端末内に保存します。</p>
     <button id="export" class="wide">学習履歴を出力</button><p><label for="import">バックアップを読み込む（現在の履歴を置換）</label></p>
     <input type="file" id="import" accept="application/json,.json"></section>`;

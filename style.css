@@ -32,3 +32,40 @@ caption{text-align:left;font-weight:700;padding:8px 0}
 td,th{text-align:left;border-bottom:1px solid var(--line);padding:7px}
 a{color:#075a76}
 svg.er{display:block;width:100%;min-width:290px;height:auto;background:#eef5f4;border-radius:8px}
+
+.lesson-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin-block: .9rem .4rem;
+}
+.lesson-path button {
+  min-height: 44px;
+  padding: .3rem .55rem;
+  border: 1px solid #b8ccd7;
+  background: #fff;
+  color: #23465b;
+}
+.lesson-path [aria-current] { font-weight: 700; overflow-wrap: anywhere; }
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .55rem;
+}
+.topic-grid:empty { display: none; }
+.topic-card {
+  display: grid;
+  gap: .2rem;
+  min-width: 0;
+  min-height: 4.4rem;
+  padding: .75rem;
+  text-align: start;
+  background: #fff;
+  border: 1px solid #b8ccd7;
+  color: #18364b;
+  overflow-wrap: anywhere;
+}
+.topic-card span { font-weight: 700; }
+.topic-card small { color: #426270; }
+#flatLessons { margin-block: .65rem; }

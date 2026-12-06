@@ -1,8 +1,8 @@
 const CACHE_PREFIX = 'db-study:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v14';
+const CACHE = CACHE_PREFIX + 'v15';
 const ASSETS = [
   './', './index.html', './style.css', './data.js', './questions.js', './curriculum.js',
-  './app.js', './practice.js', './manifest.json', './icon.png', './sql-worker-v13.js'
+  './lesson-topics.js', './app.js', './practice.js', './manifest.json', './icon.png', './sql-worker-v13.js'
 ];
 
 self.addEventListener('install', event => {
