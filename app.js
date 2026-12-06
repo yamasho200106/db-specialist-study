@@ -352,6 +352,10 @@ function renderSQL() {
 function runSQL(message) {
   const output=()=>byId('sqlOutput');
   if (sqlTimer || message.action==='exec' && !message.sql.trim()) return;
+  if (location.protocol==='file:') {
+    output().textContent='SQL実習はHTTPSで公開したアプリから開いてください。ZIP内のHTMLを直接開いた状態では起動できません。';
+    return;
+  }
   const finish=()=>{
     clearTimeout(sqlTimer);sqlTimer=null;
     if(byId('sqlRun')) byId('sqlRun').disabled=byId('sqlReset').disabled=false;
@@ -361,8 +365,18 @@ function runSQL(message) {
     if(output()) output().textContent=text;
   };
   try {
-    sqlWorker ??= new Worker('./sql-worker.js');
+    sqlWorker ??= new Worker(new URL('./sql-worker-v13.js', document.baseURI));
     sqlWorker.onmessage=({data})=>{
+      if (data.engineReady) {
+        clearTimeout(sqlTimer);
+        if(output()) output().textContent='実行中…';
+        sqlTimer=setTimeout(()=>failed('SQLの実行時間が上限に達しました。練習用DBは次の実行時に初期化されます。'),7000);
+        return;
+      }
+      if (data.engineError) {
+        failed('SQLエンジンの初期化に失敗しました：'+data.engineError);
+        return;
+      }
       finish();
       if(!output()) return;
       if(data.error || data.reset || !data.results.length){
@@ -376,10 +390,13 @@ function runSQL(message) {
         <tbody>${values.map(row=>`<tr>${row.map(cell=>`<td>${cell===null?'<em>NULL</em>':esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
         </table></div>`).join('')+(data.truncated?'<p>先頭12結果セットを表示しました。</p>':'');
     };
-    sqlWorker.onerror=()=>failed('SQL実行環境の読込みに失敗しました。ページを再読み込みして確認してください。');
+    sqlWorker.onerror=event=>{
+      event.preventDefault();
+      failed('SQL実行ファイルを読み込めません。オンラインで公開ページを開き直し、設定で更新状況を確認してください。対象ファイル：sql-worker-v13.js');
+    };
     byId('sqlRun').disabled=byId('sqlReset').disabled=true;
-    output().textContent='実行中…';
-    sqlTimer=setTimeout(()=>failed('実行時間の上限に達しました。メモリ内の練習用データを初期化しました。'),7000);
+    output().textContent='SQLエンジンを準備中…';
+    sqlTimer=setTimeout(()=>failed('SQLエンジンの起動がタイムアウトしました。オンラインで公開ページを開き直して再実行してください。'),20000);
     sqlWorker.postMessage(message);
   } catch {
     failed('SQL実行環境を起動できません。HTTPSまたはローカルHTTPで開いてください。');
@@ -388,7 +405,7 @@ function runSQL(message) {
 function renderSettings() {
   main.innerHTML=`<h1>設定</h1><section><h2>オフラインと更新</h2><p id="offline"></p>
     <button id="applyUpdate" hidden>ダウンロード済みの更新を適用</button>
-    <p class="muted">v0.12 教材優先版 · 重要度は教材上の学習優先度です。</p></section>
+    <p class="muted">v0.13 教材・SQL更新版 · 重要度は教材上の学習優先度です。</p></section>
     <section><h2>学習履歴</h2><p>履歴は端末内に保存します。</p>
     <button id="export" class="wide">学習履歴を出力</button><p><label for="import">バックアップを読み込む（現在の履歴を置換）</label></p>
     <input type="file" id="import" accept="application/json,.json"></section>`;
