@@ -590,6 +590,7 @@ const supplementalLessons = [
 ];
 
 const references = {
+  pgProcedure: 'https://www.postgresql.org/docs/16/sql-createprocedure.html',
   pgConnections: 'https://www.postgresql.org/docs/16/runtime-config-connection.html',
   reindex: 'https://www.postgresql.org/docs/16/sql-reindex.html',
   pgMath: 'https://www.postgresql.org/docs/16/functions-math.html',
@@ -5130,7 +5131,8 @@ const allLessons = [
 ],
   ...v12Lessons,
   ...v13Lessons,
-  ...v14Lessons
+  ...v14Lessons,
+  ...v16Lessons
 ];
 const legacyRevisions = {
   'db-45': ['同じ得点の行で選び出す一人を固定したい。ROW_NUMBERのORDER BYに何を加えるか。',
@@ -5162,11 +5164,13 @@ const allQuestions = [
       choices:revision?.[1] ?? l.answers, reasons:revision?.[2] ?? [l.body,...legacyWrongReasons[l.id]], correct:l.correct, type:'三択'};
   }),
   ...supplementalQuestions,
-  ...additionalQuestions
+  ...additionalQuestions,
+  ...v16Questions
 ];
 const allCases = [
   ...cases.map(([group,title,context,prompt,answer,rubric], id) =>
     ({id:String(id),group,title,context,prompt,answer,rubric:rubric+" "+legacyCaseGrading[id][0],alternative:legacyCaseGrading[id][1]})),
   ...supplementalCases,
-  ...additionalCases
+  ...additionalCases,
+  ...v16Cases
 ];

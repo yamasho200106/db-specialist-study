@@ -1,7 +1,7 @@
 const CACHE_PREFIX = 'db-study:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v15';
+const CACHE = CACHE_PREFIX + 'v16';
 const ASSETS = [
-  './', './index.html', './style.css', './data.js', './questions.js', './curriculum.js',
+  './', './index.html', './style.css', './data.js', './questions.js', './sql-pdf-supplement.js', './curriculum.js',
   './lesson-topics.js', './app.js', './practice.js', './manifest.json', './icon.png', './sql-worker-v13.js'
 ];
 

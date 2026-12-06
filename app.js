@@ -372,6 +372,7 @@ function openCase(id) {
 }
 
 const sqlExamples=[
+  ...commuteExamples,
   ['注文一覧','SELECT * FROM orders ORDER BY id;'],
   ['顧客別の確定注文数',"SELECT c.id, c.name, COUNT(o.id) AS paid\nFROM customer c LEFT JOIN orders o\n  ON o.customer_id=c.id AND o.status='paid'\nGROUP BY c.id,c.name ORDER BY c.id;"],
   ['支払のない注文','SELECT o.id FROM orders o\nWHERE NOT EXISTS (SELECT 1 FROM payment p WHERE p.order_id=o.id)\nORDER BY o.id;'],
@@ -382,6 +383,7 @@ const sqlExamples=[
 function renderSQL() {
   main.innerHTML=`<h1>SQL実習</h1><p>SQLiteで実行します。計算結果、型、日付、権限などにPostgreSQL 16との仕様差があります。変更はこの画面を表示しているページのメモリに保持されます。</p>
     <details><summary>練習用テーブルと方言差</summary>
+    <p>PDFの受注モデルを使うときは、サンプルの「PDFの受注モデルを準備」を選び、実行してください。commute_で始まる一時表を追加します。名前が同じ一時表の既存行は上書きしません。最初からやり直すには練習用DBを初期化してから準備します。</p>
     <p>customer(id,name)、orders(id,customer_id,ordered_on,status)、line(order_id,line_no,sku,qty,unit_price)、payment(payment_id,order_id,amount)</p>
     <p>日付はISO形式のTEXT、金額は整数円です。SQLiteにはPostgreSQLのGRANT、行レベルセキュリティ、GROUPING SETS、通常の複数セッション分離レベルの演習に相当する機能がありません。SQLiteでは外部キー検査を有効にして開始します。</p></details>
     <section><label for="sqlExample">サンプル</label>
@@ -453,7 +455,7 @@ function runSQL(message) {
 function renderSettings() {
   main.innerHTML=`<h1>設定</h1><section><h2>オフラインと更新</h2><p id="offline"></p>
     <button id="applyUpdate" hidden>ダウンロード済みの更新を適用</button>
-    <p class="muted">v0.15 教材分類版 · 重要度は教材上の学習優先度です。</p></section>
+    <p class="muted">v0.16 SQL補強版 · 重要度は教材上の学習優先度です。</p></section>
     <section><h2>学習履歴</h2><p>履歴は端末内に保存します。</p>
     <button id="export" class="wide">学習履歴を出力</button><p><label for="import">バックアップを読み込む（現在の履歴を置換）</label></p>
     <input type="file" id="import" accept="application/json,.json"></section>`;
