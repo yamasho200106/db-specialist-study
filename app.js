@@ -405,7 +405,7 @@ function runSQL(message) {
 function renderSettings() {
   main.innerHTML=`<h1>設定</h1><section><h2>オフラインと更新</h2><p id="offline"></p>
     <button id="applyUpdate" hidden>ダウンロード済みの更新を適用</button>
-    <p class="muted">v0.13 教材・SQL更新版 · 重要度は教材上の学習優先度です。</p></section>
+    <p class="muted">v0.14 教材増補版 · 重要度は教材上の学習優先度です。</p></section>
     <section><h2>学習履歴</h2><p>履歴は端末内に保存します。</p>
     <button id="export" class="wide">学習履歴を出力</button><p><label for="import">バックアップを読み込む（現在の履歴を置換）</label></p>
     <input type="file" id="import" accept="application/json,.json"></section>`;
