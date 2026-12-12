@@ -1,6 +1,6 @@
-# DBスペシャリスト 学習ノート v0.17 資格ポータル版
+# DBスペシャリスト 学習ノート v0.18 DDL・関数強化版
 
-資格学習ノートの db/ に配置するGitHub Pages用の静的PWAです。公開や移行の手順は上位フォルダの docs/Deployment.md を参照してください。教材512項目、確認問題230問、実践・記述52問を収録しています。準備が済むと、教材、問題、記述演習、SQLite実習をオフラインで利用できます。
+資格学習ノートの db/ に配置するGitHub Pages用の静的PWAです。公開や移行の手順は上位フォルダの docs/Deployment.md を参照してください。教材527項目、確認問題249問、実践・記述52問を収録しています。準備が済むと、教材、問題、記述演習、SQLite実習をオフラインで利用できます。
 
 - [GitHub Pages更新・iPhone確認手順](docs/GitHub-Pages-and-iPhone.md)
 - [全学習項目](docs/Curriculum.csv)
@@ -19,3 +19,9 @@
 SQL実習に必要なSQLite本体と初期データは、`sql-worker-v13.js` に含まれます。GitHub Pagesの公開フォルダへ必ず配置し、HTTPSの公開URLから開いてください。
 
 PDFの受注データはSQL実習の「PDFの受注モデルを準備」から利用できます。PostgreSQL 16用の初期化SQLは `docs/sql-commute-postgresql.sql` に同梱しています。
+
+## v0.18で追加・改訂した教材
+
+- 「教材」→「定義・権限」→「DDL・列定義」または「整合性制約」。複合主キー、外部キーの5種類の参照動作、遅延検査、DOMAIN、ASSERTION、SEQUENCEなど15項目（db-513〜527）。
+- 「教材」→「SQL」→「関数」。6小分類の全32項目を見直し、別カテゴリのCASE・CAST・NULL処理・三値論理4項目も改訂。入力データ、SQL、結果、実務上の注意点を確認できる。
+- 「SQL」には、SQLiteで試せるDDL実習2件を用意。PostgreSQLの例はPostgreSQL 16で実行する。ASSERTIONは標準SQLの学習用。

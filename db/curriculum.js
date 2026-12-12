@@ -590,6 +590,14 @@ const supplementalLessons = [
 ];
 
 const references = {
+  v18_alter: 'https://www.postgresql.org/docs/16/sql-altertable.html',
+  v18_assertion: 'https://www.postgresql.org/docs/16/unsupported-features-sql-standard.html',
+  v18_constraints: 'https://www.postgresql.org/docs/16/ddl-constraints.html',
+  v18_create: 'https://www.postgresql.org/docs/16/sql-createtable.html',
+  v18_createSequence: 'https://www.postgresql.org/docs/16/sql-createsequence.html',
+  v18_domain: 'https://www.postgresql.org/docs/16/sql-createdomain.html',
+  v18_range: 'https://www.postgresql.org/docs/16/rangetypes.html',
+  v18_sequence: 'https://www.postgresql.org/docs/16/functions-sequence.html',
   pgProcedure: 'https://www.postgresql.org/docs/16/sql-createprocedure.html',
   pgConnections: 'https://www.postgresql.org/docs/16/runtime-config-connection.html',
   reindex: 'https://www.postgresql.org/docs/16/sql-reindex.html',
@@ -5132,8 +5140,13 @@ const allLessons = [
   ...v12Lessons,
   ...v13Lessons,
   ...v14Lessons,
-  ...v16Lessons
-];
+  ...v16Lessons,
+  ...v18Lessons
+].map(lesson => {
+  const review = v18FunctionExamples[lesson.id];
+  if (!review) return lesson;
+  return {...lesson, example: review.example, result: review.result, tip: lesson.tip + ' ' + review.tip};
+});
 const legacyRevisions = {
   'db-45': ['同じ得点の行で選び出す一人を固定したい。ROW_NUMBERのORDER BYに何を加えるか。',
     ['同点を区別できる一意なID','得点そのものを再掲する','集約のCOUNT(*)を常に加える'],
@@ -5165,7 +5178,8 @@ const allQuestions = [
   }),
   ...supplementalQuestions,
   ...additionalQuestions,
-  ...v16Questions
+  ...v16Questions,
+  ...v18Questions
 ];
 const allCases = [
   ...cases.map(([group,title,context,prompt,answer,rubric], id) =>

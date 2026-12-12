@@ -115,7 +115,7 @@ function renderHome() {
 const {tree:lessonTree,paths:lessonPaths} = buildLessonTopics(allLessons);
 const searchKey = value => value.normalize('NFKC').toLowerCase();
 const lessonSearch = new Map(allLessons.map(l=>[l.id, searchKey(
-  [l.id,l.title,l.goal,l.body,l.example,l.tip,...lessonPaths.get(l.id)].join(' ')
+  [l.id,l.title,l.goal,l.body,l.example,l.result,l.tip,...lessonPaths.get(l.id)].join(' ')
 )]));
 const pathLabel = id => lessonPaths.get(id).join(' › ');
 let lessonPath = [];
@@ -207,6 +207,7 @@ function openLesson(id, scroll = true) {
     <p>試験重要度 ${l.priority}/5 · 実務重要度 ${l.practical}/5</p>
     ${l.goal ? `<h2>学習目標</h2><p>${esc(l.goal)}</p>` : ''}
     <h2>仕組み</h2><p>${esc(l.body)}</p><h2>具体例</h2><pre>${esc(l.example)}</pre>
+    ${l.result ? `<h2>実行結果・読み方</h2><p>${esc(l.result)}</p>` : '' }
     <aside><h2>実務上の補足</h2><p>${esc(l.tip)}</p></aside>
     <p><a href="${esc(references[l.source])}" target="_blank" rel="noopener noreferrer">公式資料を開く</a> <small>オンライン</small></p>
     ${l.syllabus ? `<p class="muted">IPAの関連範囲 ${esc(l.syllabus)}</p>` : ''}
@@ -373,6 +374,7 @@ function openCase(id) {
 }
 
 const sqlExamples=[
+  ...v18SqlExamples,
   ...commuteExamples,
   ['注文一覧','SELECT * FROM orders ORDER BY id;'],
   ['顧客別の確定注文数',"SELECT c.id, c.name, COUNT(o.id) AS paid\nFROM customer c LEFT JOIN orders o\n  ON o.customer_id=c.id AND o.status='paid'\nGROUP BY c.id,c.name ORDER BY c.id;"],
@@ -456,7 +458,7 @@ function runSQL(message) {
 function renderSettings() {
   main.innerHTML=`<h1>設定</h1><section><h2>オフラインと更新</h2><p id="offline"></p>
     <button id="applyUpdate" hidden>ダウンロード済みの更新を適用</button>
-    <p class="muted">v0.17 資格ポータル版 · 重要度は教材上の学習優先度です。</p></section>
+    <p class="muted">v0.18 DDL・関数強化版 · 重要度は教材上の学習優先度です。</p></section>
     <section><h2>学習履歴</h2><p>履歴は端末内に保存します。</p>
     <button id="export" class="wide">学習履歴を出力</button><p><label for="import">バックアップを読み込む（現在の履歴を置換）</label></p>
     <input type="file" id="import" accept="application/json,.json"></section>`;
